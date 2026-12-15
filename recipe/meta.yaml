@@ -23,7 +23,6 @@ source:
     - ignore-build-env-prefix.patch
     - boost-python-cmake.patch
     - clang-link.patch  # [osx]
-    - darwin-gettimeofday.patch  # [osx]
     - libadios2-macos.patch  # [osx]
 
 build:

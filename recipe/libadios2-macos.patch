@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 1f0528c..a8f6c31 100644
+index 57029b4..2cff037 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -337,7 +337,7 @@ if (BUILD_TESTING)
+@@ -346,7 +346,7 @@ if (BUILD_TESTING)
  endif()
  
  if (USE_ADIOS2)

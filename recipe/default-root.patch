@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 774aa19..16a0cd0 100644
+index eed40ab..ec4f8ba 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -533,6 +533,10 @@ else( )
+@@ -542,6 +542,10 @@ else( )
      set (LIB_SOVERSION "${PROJECT_SOVERSION}")
  endif( )
  
@@ -14,10 +14,10 @@ index 774aa19..16a0cd0 100644
  add_subdirectory (build-tools)
  foreach (module ${_modules})
 diff --git a/casa/System/Aipsrc.cc b/casa/System/Aipsrc.cc
-index 1c18339..93f9794 100644
+index 9c7299f..29f728b 100644
 --- a/casa/System/Aipsrc.cc
 +++ b/casa/System/Aipsrc.cc
-@@ -200,9 +200,9 @@ void Aipsrc::fillAips() {
+@@ -209,9 +209,9 @@ void Aipsrc::fillAips() {
    } else {
      aipsPath = extAipsPath;
    }
@@ -25,35 +25,7 @@ index 1c18339..93f9794 100644
 +  // conda-build hack: default is known; hack to fix zero-pad issues on OSX
    if (aipsPath.empty()) {
 -    setAipsPath(uhome);
-+    setAipsPath(String(String(CONDA_CASA_ROOT).chars()));
++    setAipsPath(std::string(CONDA_CASA_ROOT));
      aipsPath = extAipsPath;
    }
-   Int n = std::count(aipsPath.begin(), aipsPath.end(), ' ') +
-diff --git a/measures/Measures/MeasIERS.cc b/measures/Measures/MeasIERS.cc
-index fc11b35..8e8d09b 100644
---- a/measures/Measures/MeasIERS.cc
-+++ b/measures/Measures/MeasIERS.cc
-@@ -405,7 +405,8 @@ Bool MeasIERS::findTab(Table &tab, const Table *tabin, const String &rc, const S
-               }
-             }
-             if (!found) {
--              String casadata = String(CASADATA);
-+              // Conda NUL-padding workaround:
-+              String casadata = String(String(CASADATA).chars());
-               ReplaceAllInPlace(casadata, "%CASAROOT%", Aipsrc::aipsRoot());
-               ReplaceAllInPlace(casadata, "%CASAHOME%", Aipsrc::aipsHome());
-               Path cdatapath(casadata);
-diff --git a/measures/Measures/MeasTable.cc b/measures/Measures/MeasTable.cc
-index e35fda5..7e0e36c 100644
---- a/measures/Measures/MeasTable.cc
-+++ b/measures/Measures/MeasTable.cc
-@@ -2758,7 +2758,8 @@ Bool MeasTable::AntennaResponsesPath(String &antRespPath, const String &nam) {
-         isValid = Table::isReadable(absPathName);
-       }
-       if (!isValid) {
--        String casadata = String(CASADATA);
-+        // Conda NUL-padding workaround:
-+        String casadata = String(String(CASADATA).chars());
-         ReplaceAllInPlace(casadata, "%CASAROOT%", Aipsrc::aipsRoot());
-         ReplaceAllInPlace(casadata, "%CASAHOME%", Aipsrc::aipsHome());
-         Path lPath(casadata + "/" + antRespPath);
+   int n = std::count(aipsPath.begin(), aipsPath.end(), ' ') +
