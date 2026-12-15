@@ -1,0 +1,98 @@
+schema_version: 1
+
+context:
+  name: casacore
+  version: "3.9.0"
+  mpi: ${{ mpi or "nompi" }}
+  build: 0
+  full_build: ${{ build + 100 if mpi == "nompi" else build }}
+  mpi_prefix: ${{ "nompi" if mpi == "nompi" else "mpi_" + mpi }}
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/casacore/${{ name }}/archive/v${{ version }}.tar.gz
+  sha256: 9ebdbd816c325324fe45a14c13622b80bdff28c95fa81a9782d227ce1e78f745
+  patches:
+    - ncursesw.patch
+    - default-root.patch
+    - ignore-build-env-prefix.patch
+    - boost-python-cmake.patch
+    - if: osx
+      then:
+        - clang-link.patch
+        - libadios2-macos.patch
+
+build:
+  number: ${{ full_build }}
+  string: ${{ mpi_prefix }}_py${{ python | version_to_buildstring }}h${{ hash }}_${{ full_build }}
+  skip: win
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - numpy
+    - bison
+    - cmake
+    - flex
+    - make
+    - m4
+    - if: mpi == "openmpi" and build_platform != target_platform
+      then: ${{ mpi }}
+    - ${{ compiler('fortran') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - ${{ compiler('cxx') }}
+  host:
+    - libblas
+    - libcblas
+    - libdeflate
+    - liblapack
+    - libboost-python-devel
+    - cfitsio
+    - fftw
+    - gsl
+    - hdf5
+    - ncurses
+    - numpy
+    - python
+    - readline
+    - wcslib
+    - if: mpi != "nompi"
+      then:
+        - libadios2 * ${{ mpi_prefix }}_*
+        - ${{ mpi }}
+  run:
+    - python
+    - if: mpi != "nompi"
+      then: ${{ mpi }}
+  run_exports:
+    - ${{ pin_subpackage('casacore', upper_bound='x.x') }}
+    - if: mpi != "nompi"
+      then: ${{ name }} * ${{ mpi_prefix }}_*
+
+tests:
+  - script:
+      - casahdf5support
+      - findmeastable --help
+      - lsmf
+      - measuresdata
+      - taql --help
+      - tomf --help
+      - if: osx
+        then: bash -c "! otool -L $PREFIX/lib/libcasa_python*.5.dylib |grep /libpython"
+
+about:
+  license: GPL-2.0-or-later
+  license_file: COPYING
+  summary: Core libraries for the Common Astronomical Software Applications (CASA)
+  homepage: https://casacore.github.io/casacore/
+
+extra:
+  recipe-maintainers:
+    - pkgw
