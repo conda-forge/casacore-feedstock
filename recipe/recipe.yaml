@@ -4,7 +4,7 @@ context:
   name: casacore
   version: "3.9.0"
   mpi: ${{ mpi or "nompi" }}
-  build: 0
+  build: 1
   full_build: ${{ build + 100 if mpi == "nompi" else build }}
   mpi_prefix: ${{ "nompi" if mpi == "nompi" else "mpi_" + mpi }}
 
